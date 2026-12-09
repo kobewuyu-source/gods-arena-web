@@ -1,0 +1,62 @@
+諸神競技場 網頁連線版 使用說明
+================================
+
+【資料夾要長這樣】(全部放在同一個資料夾)
+  server.py              伺服器
+  engine.py              遊戲規則 (3.8 版)
+  requirements-server.txt
+  start_server.bat       Windows 雙擊啟動
+  static\index.html      網頁          <- 這個資料夾一定要在 server.py 旁邊
+  static\app.js          網頁程式
+  assets\                圖片 (和 pygame 版共用：characters、tiles、weapon_icons…)
+
+【房主 (開伺服器的人) 要做的事】
+  1. 安裝 Python 3.10 以上。第一次使用，在這個資料夾開命令提示字元，執行：
+         pip install -r requirements-server.txt
+  2. 啟動伺服器 (擇一)：
+         - 雙擊 start_server.bat
+         - 或在這個資料夾的命令提示字元執行：
+              python -m uvicorn server:app --host 0.0.0.0 --port 8000
+     啟動後視窗會印出網址，例如：
+         你自己 (房主) 開：  http://localhost:8000
+         同一個網路的朋友：  http://192.168.1.23:8000
+     這個視窗要一直開著；按 Ctrl+C 或關掉視窗就是關閉伺服器。
+  3. 房主自己用瀏覽器開 http://localhost:8000 ，輸入名稱，按「建立房間」，
+     畫面會出現 5 碼的「房間碼」。
+  4. 把「網址」和「房間碼」傳給朋友 (LINE 等)。
+  5. 朋友都進來、選好角色後，房主按「開始遊戲」。沒人坐的座位會由電腦補上 (固定 4 個座位)。
+
+【朋友要做的事】
+  同一個 Wi-Fi / 同一個區域網路：
+     1. 瀏覽器開房主給的網址 (例如 http://192.168.1.23:8000)
+     2. 輸入名稱 + 房間碼 → 按「加入」
+     3. 選角色，等房主開始，分配 5 點屬性，開打。
+  不在同一個網路 (在外面、不同家)：
+     房主要多做一步，讓外面的人連得進來 (擇一)：
+       A. Cloudflare Tunnel (免費、不用註冊)：安裝 cloudflared 後，另開一個命令提示字元執行
+              cloudflared tunnel --url http://localhost:8000
+          會印出類似 https://xxxx.trycloudflare.com 的網址，把它傳給朋友，朋友開這個網址即可。
+       B. ngrok：註冊後安裝，執行   ngrok http 8000   ，把它給的 https 網址傳給朋友。
+     朋友一樣：開網址 → 輸入名稱 + 房間碼 → 加入。
+
+【遊戲中】
+  - 每個回合 60 秒，逾時會自動推進。
+  - 頁面重新整理、網路斷線：瀏覽器會自動用原本的憑證重新連回原本的座位；
+    斷線期間由電腦代打，回來後自動換回你。
+  - 遊戲結束後房主可按「再來一局」。
+  - 伺服器被關掉再開：房間會從 data\rooms 還原，朋友重新整理頁面就能回到原本的房間。
+
+【常見問題】
+  - 開網址出現「找不到網頁檔案」：static 資料夾 (裡面有 index.html、app.js) 要放在 server.py 旁邊。
+  - 朋友連不上：
+      * 確認朋友和房主在同一個網路，或房主有開 Cloudflare/ngrok 隧道
+      * Windows 防火牆第一次會跳出詢問，要選「允許」(私人網路)
+      * 網址要包含 :8000
+  - 8000 被占用：改用別的埠，例如  --port 8001  (網址也跟著改成 :8001)
+  - 看不到角色圖片 (只有圓點)：assets 資料夾要放在 server.py 旁邊。
+
+【圖片放哪裡】(都在 assets 資料夾裡，換圖後重新整理網頁就會生效，不用重開伺服器)
+  assets\characters\<角色>\idle.png walk.png slash.png thrust.png shoot.png spellcast.png hurt.png   (原本就有的)
+  assets\tiles\grass_1.png ...                                                                        (原本就有的)
+  assets\weapon_icons\<武器代號>.png   武器圖示 (選填，正方形、透明背景，64x64 以上)；沒有就用程式畫的備用圖示
+  assets\weapons\<武器代號>\<動作>.png 與 <動作>_back.png   武器疊在角色身上的動畫 (選填，格式同角色圖集)

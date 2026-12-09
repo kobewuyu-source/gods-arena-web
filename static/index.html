@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>諸神競技場</title>
+<style>
+  :root { color-scheme: dark; --bg:#14161e; --panel:#1d2030; --line:#2f3550; --accent:#5a6bc0; --gold:#ffd54a; }
+  * { box-sizing:border-box; }
+  body { font-family: system-ui, "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; background:var(--bg); color:#e8e8ee; margin:0; padding:10px; }
+  h1 { font-size:18px; margin:0 0 8px; } h2 { font-size:15px; margin:8px 0 6px; }
+  button { background:#2c3350; color:#fff; border:1px solid #4a5588; border-radius:8px; padding:8px 12px; cursor:pointer; font-size:14px; margin:2px; touch-action:manipulation; }
+  button:hover:not(:disabled) { background:#3a4570; } button:disabled { opacity:.4; cursor:default; } button.sel { background:var(--accent); border-color:var(--gold); }
+  input { background:#222638; color:#fff; border:1px solid #4a5588; border-radius:8px; padding:8px; font-size:14px; }
+  .hidden { display:none !important; } .muted { color:#9aa0b8; } .big { font-size:18px; color:var(--gold); }
+  .box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px; margin:8px 0; }
+  #toast { position:fixed; top:8px; right:8px; background:#7a2430; padding:8px 12px; border-radius:8px; max-width:70vw; z-index:9; }
+  .row { margin:4px 0; }
+  #wrap { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; }
+  #left { flex:0 1 640px; min-width:0; width:100%; max-width:640px; } #right { flex:1 1 320px; min-width:280px; }
+  #board { width:100%; height:auto; aspect-ratio:1; background:#2a3d2a; border-radius:10px; border:2px solid var(--line); display:block; touch-action:manipulation; }
+  table { border-collapse:collapse; font-size:12px; width:100%; } td, th { border:1px solid var(--line); padding:3px 6px; text-align:left; } tr.me td { background:#232a44; }
+  .card { display:inline-block; border:1px solid #6a6f88; border-radius:8px; padding:6px 8px; margin:3px; background:#2a2d3c; font-size:13px; width:132px; vertical-align:top; }
+  .card.ok { cursor:pointer; border-color:var(--gold); } .card.pick { cursor:pointer; outline:2px solid #4adf9a; } .card.discard { cursor:pointer; outline:2px solid #ff6a6a; animation:pulse 1s infinite alternate; }
+  @keyframes pulse { to { background:#4a2a30; } }
+  #log { font-size:12px; max-height:170px; overflow:auto; background:#10121a; padding:6px; border-radius:8px; }
+  .wdesc { font-size:12px; color:#b8bdd6; } .wrow { display:flex; align-items:center; gap:6px; margin:3px 0; flex-wrap:wrap; }
+  .kind-grid, #kind-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:6px; margin:8px 0; }
+  .kind-btn { display:flex; flex-direction:column; align-items:center; padding:6px 2px; } .kind-btn.sel { background:var(--accent); border-color:var(--gold); }
+  canvas.portrait { width:56px; height:56px; image-rendering:auto; } .me-char { display:flex; align-items:center; margin-bottom:6px; }
+  .alloc-row { margin:6px 0; font-size:15px; }
+  #topbar { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; }
+  /* 祈願視窗：置中、半透明背景，內容太長時可捲動 */
+  #modal { position:fixed; inset:0; background:rgba(5,6,12,.62); display:flex; align-items:center; justify-content:center; z-index:20; padding:10px; }
+  #modal-box { background:var(--panel); border:2px solid var(--gold); border-radius:14px; padding:14px 16px; width:min(760px,100%); max-height:92vh; overflow:auto; box-shadow:0 10px 40px rgba(0,0,0,.6); }
+  .modal-head { display:flex; justify-content:space-between; align-items:center; gap:8px; } .modal-head h2 { margin:0; font-size:16px; color:var(--gold); }
+  #banner { position:fixed; top:10px; left:50%; transform:translateX(-50%); z-index:15; background:#7a2430; border:2px solid #ff8a8a; color:#fff; padding:10px 18px; border-radius:12px; font-size:18px; font-weight:bold; animation:pulse2 1s infinite alternate; max-width:92vw; text-align:center; }
+  @keyframes pulse2 { to { background:#a23242; } }
+  #mini { position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:20; background:var(--accent); border:2px solid var(--gold); font-weight:bold; padding:10px 18px; }
+  #btn-end.rest { background:#2f5a3a; border-color:#6fd08a; }
+</style>
+</head>
+<body>
+<div id="toast" class="hidden"></div>
+<h1>諸神競技場 <span class="muted" id="status"></span></h1>
+
+<section id="home" class="box">
+  <div>你的名稱：<input id="inp-name" maxlength="16" value="玩家"></div>
+  <div style="margin-top:8px"><button id="btn-create">建立房間</button></div>
+  <div style="margin-top:8px">或輸入房間碼加入：<input id="inp-code" maxlength="5" size="6" style="text-transform:uppercase"> <button id="btn-join">加入</button></div>
+</section>
+
+<section id="lobby" class="box hidden">
+  <div>房間碼：<span class="big" id="lobby-code"></span> <span class="muted">(把房間碼和網址告訴朋友)</span></div>
+  <table id="seat-table" style="margin:8px 0"></table>
+  <div>選擇你的角色：</div><div id="kind-grid"></div>
+  <div><button id="btn-start">開始遊戲 (房主)</button> <button id="btn-leave-lobby">離開房間</button> <span class="muted" id="lobby-hint"></span></div>
+</section>
+
+<section id="setup" class="box hidden">
+  <h2>分配初始屬性點 <span class="muted" id="setup-left"></span></h2>
+  <div>你的座位可分配 <b id="alloc-total">5</b> 點 (後手的座位點數較多)，剩餘點數：<b id="alloc-left">5</b></div>
+  <div id="alloc-rows"></div>
+  <button id="btn-alloc">確認</button> <span class="muted" id="setup-hint"></span>
+</section>
+
+<section id="game" class="hidden">
+  <div class="box" id="topbar"><span id="turn-info"></span> <span class="muted" id="phase-info"></span> <span>剩餘 <b id="countdown">-</b> 秒</span>
+    <span class="muted" id="deck-info"></span> <span id="over-info" class="big"></span>
+    <button id="btn-rematch" class="hidden">再來一局 (房主)</button> <button id="btn-leave">離開</button></div>
+  <div id="wrap">
+    <div id="left"><canvas id="board" width="640" height="640"></canvas><div class="box" id="actions"></div></div>
+    <div id="right">
+      <div class="box"><h2>角色</h2><table id="units"></table></div>
+      <div class="box"><h2>我的手牌 <span class="muted" id="hand-info"></span></h2><div id="hand"></div></div>
+      <div class="box"><h2>紀錄</h2><div id="log"></div></div>
+    </div>
+  </div>
+</section>
+<!-- 祈願視窗：畫面正中央；棄牌提示：畫面上方；收合後變成下方的小條 -->
+<div id="modal" class="hidden"><div id="modal-box"></div></div>
+<div id="banner" class="hidden"></div>
+<button id="mini" class="hidden">祈願階段：點此展開選擇視窗</button>
+<script src="/static/app.js"></script>
+</body>
+</html>

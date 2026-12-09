@@ -1,0 +1,6 @@
+tiles/ 內的圖塊 (草地、泥土、小花、樹、松樹、灌木、岩石) 取自 Kenney 的「Roguelike pack」(像素風，16x16 放大 4 倍)
+particles/ 內的特效圖 (已縮小為 128x128) 取自 Kenney 的「Particle Pack」
+
+作者：Kenney (https://www.kenney.nl)
+授權：CC0 1.0 Universal (公有領域，可自由用於個人與商業專案，不需署名；署名僅是心意)
+取得來源：https://github.com/ETdoFresh/kenney.nl (Kenney 素材的 GitHub 鏡像)
