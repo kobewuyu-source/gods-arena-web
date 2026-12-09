@@ -46,9 +46,9 @@ from collections import deque
 # 1. 規則數值
 # ============================================================
 class Rules:
-    GRID = 10                      # 地圖 10x10
-    OBSTACLE_COUNT = (16, 24)      # 每局隨機生成的障礙物數量範圍 (原本 8~12，現在加倍)
-    OBSTACLE_MARGIN = 1            # 障礙物不會出現在最外圍 N 格 (四個出生角落永遠是空的)
+    GRID = 12                      # 地圖 10x10
+    OBSTACLE_COUNT = (20, 30)      # 每局隨機生成的障礙物數量範圍 (原本 8~12，現在加倍)
+    OBSTACLE_MARGIN = 0            # 障礙物不會出現在最外圍 N 格 (四個出生角落永遠是空的)
     START_POINTS = 5               # 開局可分配的屬性點 (座位 1；舊程式相容用，實際依 START_POINTS_BY_SEAT)
     START_POINTS_BY_SEAT = (5, 6, 6, 6)   # 各座位開局可分配的屬性點：座位 1 有先手優勢，所以後手的座位多給 1 點
     HP_BASE = 30                   # 生命上限 = HP_BASE + HP_PER_CON * 體質：現在固定 30，不跟體質掛鉤
@@ -58,7 +58,7 @@ class Rules:
     INITIAL_HAND = 0               # 開局手牌數
     POISON_DMG = 2                 # 中毒每回合傷害
     BURN_DMG = 2                   # 灼燒每回合傷害
-    REST_MULT = 5                  # 休息回復量 = REST_MULT × 體質
+    REST_MULT = 4                  # 休息回復量 = REST_MULT × 體質
     UNIQUE_WEAPONS = False         # True：場上同一把武器只能有一位玩家持有 (文件沒有規定，預設不限)
     FIREBALL_DMG = 4               # 火球術傷害 (想比較 2 點或 3 點，改這裡；法術說明文字會自動跟著變)
     AI_TARGET = "lowest_hp"        # 電腦選攻擊目標：lowest_hp = 打血量最低的；leader = 能打死就打死，否則集火血量最高 (領先) 的人
