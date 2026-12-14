@@ -429,6 +429,14 @@
         if (d) drawTile(ctx, d, x * C, y * C, C);
       }
       const obs = new Set(s.obstacles.map((p) => p[0] + "," + p[1]));
+      for (const k of obs) {
+        const [x, y] = k.split(",").map(Number);
+        ctx.fillStyle = "rgba(24,18,14,0.9)";
+        ctx.fillRect(x * C, y * C, C, C);
+        ctx.strokeStyle = "rgba(0,0,0,0.75)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x * C + 1.5, y * C + 1.5, C - 3, C - 3);
+      }
       for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) {
         const k = x + "," + y;
         if (this.overlay.tiles.has(k)) {
@@ -986,7 +994,7 @@
       if (!A.abilities.length) ab.append(el("span", { class: "muted" }, "(\u76EE\u524D\u6C92\u6709\u53EF\u7528\u7684)"));
       box.append(ab);
       const w = this.snap.units[this.snap.you ?? 0].weapon;
-      if (w) box.append(el("div", { class: "wdesc" }, Object.values(this.rules.weapons[w.wid].ability_text).join(" ")));
+      if (w) box.append(el("div", { class: "wdesc" }, ...Object.values(this.rules.weapons[w.wid].ability_text).map((t) => el("div", null, t))));
       if (pend?.kind === "dash") {
         const d = el("div", { class: "row" }, "\u9078\u64C7\u65B9\u5411\uFF1A");
         pend.dirs.forEach((k) => d.append(el("button", { class: "dir-btn", "data-dir": k, onclick: () => this.act({ type: "ability", name: pend.name, dir: k }) }, DIR_LABEL[k])));
@@ -1069,9 +1077,8 @@
           }
           ws.append(el(
             "div",
-            { class: "wrow" },
-            ic,
-            el("button", {
+            { class: "wcard" },
+            el("div", { class: "wrow" }, ic, el("button", {
               class: "prayer-weapon" + (P.weapon === o.wid ? " sel" : ""),
               "data-wid": o.wid,
               disabled: ok ? null : "disabled",
@@ -1079,8 +1086,13 @@
                 P.weapon = P.weapon === o.wid ? null : o.wid;
                 redo();
               }
-            }, `${w.special ? "\u2605" : ""}${w.name}`),
-            el("span", { class: "wdesc" }, ` \u689D\u4EF6 ${w.req_text || "\u7121"}\uFF5C\u5C04\u7A0B ${w.range_text}\uFF5C${Object.values(w.ability_text).join(" ")}`)
+            }, `${w.special ? "\u2605" : ""}${w.name}`)),
+            el(
+              "div",
+              { class: "wdesc" },
+              el("div", null, `\u689D\u4EF6 ${w.req_text || "\u7121"}\uFF5C\u5C04\u7A0B ${w.range_text}`),
+              ...Object.values(w.ability_text).map((t) => el("div", null, t))
+            )
           ));
         }
         box.append(ws);
