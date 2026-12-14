@@ -46,7 +46,7 @@ from collections import deque
 # 1. 規則數值
 # ============================================================
 class Rules:
-    GRID = 12                      # 地圖 10x10
+    GRID = 12                      # 地圖大小 (GRID x GRID)
     OBSTACLE_COUNT = (20, 30)      # 每局隨機生成的障礙物數量範圍 (原本 8~12，現在加倍)
     OBSTACLE_MARGIN = 0            # 障礙物不會出現在最外圍 N 格 (四個出生角落永遠是空的)
     START_POINTS = 5               # 開局可分配的屬性點 (座位 1；舊程式相容用，實際依 START_POINTS_BY_SEAT)
@@ -486,7 +486,8 @@ class Engine:
     def generate_obstacles(self):
         """隨機挑選中間區域的格子當障礙物 (逐一加入，每次都確認地圖仍然連通，所以數量一定達標)；四個出生角落永遠是空的"""
         G, m = self.cfg.GRID, self.cfg.OBSTACLE_MARGIN
-        cells = [(x, y) for x in range(m, G - m) for y in range(m, G - m)]
+        corners = {(0, 0), (G - 1, 0), (G - 1, G - 1), (0, G - 1)}                        # 四個出生角落永遠是空的 (邊距設成 0 時也一樣)
+        cells = [(x, y) for x in range(m, G - m) for y in range(m, G - m) if (x, y) not in corners]
         self.rng.shuffle(cells)
         target = self.rng.randint(*self.cfg.OBSTACLE_COUNT)
         pick = set()

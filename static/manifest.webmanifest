@@ -1,0 +1,9 @@
+{
+ "name": "諸神競技場",
+ "short_name": "諸神競技場",
+ "start_url": "/",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#14161e",
+ "theme_color": "#14161e"
+}
